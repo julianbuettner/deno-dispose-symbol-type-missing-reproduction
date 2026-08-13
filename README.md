@@ -1,8 +1,13 @@
 # `deno pack` drops `[Symbol.asyncDispose]` from the generated `.d.ts`
 
-Run `./repro.sh`.
+```sh
+# Transpile and pack it
+deno pack --no-source-maps --output package.tgz
+# Print the mod.d.ts content
+tar -xzOf package.tgz package/mod.d.ts
+```
 
-`mod.ts` declares:
+Original file:
 
 ```ts
 export class Resource {
@@ -12,13 +17,16 @@ export class Resource {
 }
 ```
 
-The generated `mod.d.ts` is missing the method:
+The generated `mod.d.ts` is missing the `[Symbol.asyncDispose]` method:
 
 ```ts
 export declare class Resource {
   ping(): void;
 }
 ```
+
+## LLM generated analysis below
+
 
 The emitted `mod.js` does contain it, so consumers fail to typecheck on
 `await using` with `TS2851` even though disposal works at runtime.
